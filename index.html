@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112c35">
+  <meta name="description" content="성북03 북정마을삼거리 전기 마을버스의 감속비·승객·경사를 바꿔 재출발을 시험합니다.">
+  <title>성북03 재출발 시험 · 자동차공학</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+  <script defer src="./assets/model.js"></script><script defer src="./assets/lab.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="bar-inner"><span class="route-sign">성북03</span><span class="stop">북정마을삼거리</span><nav aria-label="프로젝트 자료"><a href="./report.html">보고서</a><a href="https://www.youtube.com/watch?v=ZNxI2dUQ5y4" target="_blank" rel="noopener">실험 영상 ↗</a><a href="https://github.com/FlyingDogPooBug/automotive-engineering-term-project" target="_blank" rel="noopener">GitHub ↗</a></nav></div></header>
+  <main>
+    <div class="intro"><div><p class="course">MECH3313 · 자동차공학기초</p><h1>언덕 정류장 재출발 시험</h1>
+      <p class="lead">같은 전기 마을버스가 시속 10 km에 도달하는 시간과 경사에서 뒤로 밀리는 거리를 비교합니다.</p></div></div>
+    <div class="layout">
+      <aside class="setup">
+        <h2>시험 조건</h2>
+        <div class="tabs" aria-label="비교 실험 선택"><button data-demo="ratio" aria-pressed="true">감속비 비교</button><button data-demo="feedback" aria-pressed="false">차속 보정 비교</button></div>
+        <form id="conditions">
+          <label for="ratio">총감속비</label><div class="field"><input id="ratio" value="12" type="number" min="8" max="25" step=".1" required><span>: 1</span></div>
+          <div class="field-pair"><div><label for="riders">승객 수</label><div class="field"><input id="riders" value="12" type="number" min="0" max="12" step="1" required><span>명</span></div></div>
+            <div><label for="grade">도로 경사</label><div class="field"><input id="grade" value="11.8" type="number" min="0" max="25" step=".1" required><span>%</span></div></div></div>
+          <label for="estimate">제어기가 가정한 하중·경사</label>
+          <select id="estimate"><option value="actual">현재 시험값과 일치</option><option value="low">빈 차 5,775 kg · 경사 9.8%</option></select>
+          <div class="field-pair"><div><label for="feedback">차속 보정</label><select id="feedback"><option value="off">꺼짐</option><option value="on">켜짐</option></select></div><div><label for="friction">노면 마찰계수</label><select id="friction"><option>0.70</option><option>0.55</option><option>0.25</option></select></div></div>
+          <p class="mass-readout" id="massReadout">운전자 포함 시험 질량 6,675 kg</p>
+          <button class="run" type="submit"><span aria-hidden="true">▶</span> 선택 조건 실행</button>
+        </form>
+        <button id="quickCompare" class="compare">19.2:1로 비교 실행 <span aria-hidden="true">→</span></button>
+      </aside>
+      <section class="observation" aria-label="시뮬레이션 결과">
+        <div class="viewer-head"><h2>주행 응답</h2><div class="playback"><label for="pace">재생 속도</label><select id="pace"><option value="1">1×</option><option value="2" selected>2×</option></select></div></div>
+        <div class="road-frame"><canvas id="road" aria-label="현재 시각의 버스 위치를 수평 이동 거리에 맞춰 그린 도로 모식도">차량 이동 거리</canvas><div class="road-overlay"><span id="clock">10.00 s</span><span id="distance">0.00 m</span></div></div>
+        <div class="plot-head"><h3>차속 <small>km/h</small></h3><span class="leg"><i></i>이번 시험</span><span id="previousKey" class="leg" hidden><i class="old"></i>직전 시험</span></div>
+        <canvas id="plot" aria-label="0초부터 10초까지 현재 및 직전 시험의 차속 곡선">시간에 따른 차속 곡선</canvas>
+        <div class="metrics"><div><span>10 km/h 도달</span><strong id="reach">—</strong></div><div><span>최대 뒤밀림</span><strong id="rollback">—</strong></div><div><span>출발 6초 뒤 위치</span><strong id="atSix">—</strong></div></div>
+      </section>
+    </div>
+    <section class="history"><div class="history-head"><h2>결과 비교</h2><span class="threshold">목표 &nbsp; 6초 이내 · 뒤밀림 10 cm 이내</span></div><p id="status" aria-live="polite"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">시험</th><th scope="col">감속비</th><th scope="col">승객 / 경사</th><th scope="col">추정 / 보정</th><th scope="col">마찰계수</th><th scope="col">도달시간</th><th scope="col">뒤밀림</th><th scope="col">판정</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    </section>
+    <details><summary>계산 방법과 적용 범위</summary><p>바퀴 구동력, 경사·구름·공기 저항, 후륜 접지 한계와 토크에 연동한 제동 해제를 계산합니다. 출발 요청이 시각 0초입니다. 위치는 도로의 수평 투영 거리이며, 뒤밀림은 출발 위치에서의 최대 후퇴 거리입니다.</p><p>시판 차량을 참고해 설계한 6,675 kg급 모델입니다. 5 ms 간격의 4차 룽게–쿠타 적분과 10 ms 제동 주기로 입력한 조건을 새로 풉니다. 브라우저 계산기는 공개한 Simulink 모델의 일정 경사 시험을 옮겼습니다. 도로 그림은 수평 거리와 고도의 표시 배율을 각각 조정한 모식도입니다.</p><p>타이어 유효반경 0.375 m · 모터 피크 150 kW / 395 N·m · 감속기 효율 0.95 · 공차 5,700 kg, 운전자 및 승객 각 75 kg. <a href="./validation/browser-vs-simulink.csv" download>시뮬링크 대조 결과 CSV</a></p></details>
+  </main>
+</body></html>

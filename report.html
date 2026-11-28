@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112c35"><meta name="description" content="성북03 전기 마을버스의 모터, 타이어, 감속비 선정과 실제 정류장 재출발 시뮬레이션을 다룬 설계보고서."><title>성북03 전기 마을버스 동력계 설계보고서</title><style>
+:root{color-scheme:light;--ink:#142c35;--sub:#425d66;--teal:#11675c;--rule:#c6d5d4;--paper:#fff;--wash:#eff5f4}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;color:var(--ink);background:var(--paper);font:100%/1.68 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.22em}a:hover{color:#092f2b;text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid #df9e00;outline-offset:4px;border-radius:2px}
+.skip{position:absolute;left:1rem;top:-5rem;background:#fff;padding:.6rem 1rem;z-index:5}.skip:focus{top:.5rem}
+.top{background:#112c35;color:white}.top div{max-width:1200px;margin:0 auto;padding:12px 46px;display:flex;align-items:center;gap:16px}
+.route{display:inline-block;background:#197569;color:white;font-weight:700;padding:2px 10px;line-height:1.5;border-radius:3px}.stop{font-weight:600}
+.mast,.layout{width:min(1108px,calc(100% - 80px));margin:auto}
+.mast{padding:clamp(28px,5vw,62px) 0 clamp(25px,4vw,46px);border-bottom:2px solid var(--ink)}
+.course{margin:0 0 12px;color:var(--teal);font-size:.85rem;font-weight:700}.mast h1{font-size:clamp(2rem,4.25vw,3.35rem);line-height:1.24;letter-spacing:-.055em;margin:0;max-width:19em}
+.mastlinks{display:flex;gap:14px 26px;flex-wrap:wrap;margin-top:24px}.mastlinks a{font-weight:700}.mastlinks a:first-child{background:var(--teal);color:#fff;text-decoration:none;padding:.44em .93em;border-radius:3px}.mastlinks a{align-self:center}
+.layout{display:grid;grid-template-columns:minmax(165px,225px) minmax(0,1fr);gap:clamp(30px,5vw,78px);align-items:start;padding:46px 0 76px}
+.contents{position:sticky;top:1.6rem;min-width:0}.contents h2{font-size:1.05rem;margin:0 0 17px}.contents ol{list-style:none;margin:0;padding:0;counter-reset:toc}.contents li{counter-increment:toc;margin-bottom:.38rem}.contents a{display:flex;gap:.6rem;color:var(--sub);text-decoration:none;align-items:baseline;padding:.14rem 0}.contents a:before{content:counter(toc,decimal-leading-zero);color:var(--teal);font-family:Consolas,monospace;font-size:.79rem;font-variant-numeric:tabular-nums}.contents a:hover,.contents a[aria-current]{color:var(--teal);font-weight:bold;text-decoration:underline}.sm-toc{display:none}
+.chapters{min-width:0}.chapter{padding-bottom:40px;margin-bottom:42px;border-bottom:1px solid var(--rule)}.chapter:last-child{padding-bottom:0;margin-bottom:0;border-bottom:none}.chapter h2{display:flex;gap:.55em;align-items:baseline;margin:0 0 19px;font-weight:700;font-size:clamp(1.35rem,2.3vw,1.86rem);line-height:1.42;letter-spacing:-.04em}.chapter h2 .n{font-size:.64em;line-height:1.66;color:var(--teal);font-family:Consolas,monospace;font-weight:600;letter-spacing:.01em;flex:0 0 auto}.chapter>p{font-size:1.06rem;line-height:1.84;margin:0 0 1.03em;max-width:49em}
+.sources{margin:24px 0 0;padding:12px 17px 13px;background:var(--wash);border-left:3px solid #79a49b;color:var(--sub);font-size:.875rem;line-height:1.65}.sources h3{margin:0 0 .25rem;font-size:.9rem;color:var(--ink)}.sources ol{margin:0;padding-left:1.58em}.sources li{padding:.13rem 0}.sources a{overflow-wrap:anywhere}.chapter-actions{display:flex;gap:16px;flex-wrap:wrap;margin:1rem 0 0;font-size:.91rem}.chapter-actions a{font-weight:650}
+.footer{width:min(1108px,calc(100% - 80px));margin:0 auto;padding:15px 0 34px;border-top:1px solid var(--rule);display:flex;gap:22px;justify-content:space-between;font-size:.93rem}
+@media(max-width:760px){.mast,.layout,.footer{width:calc(100% - 38px)}.top div{padding:9px 19px}.layout{display:block;padding-top:22px}.contents{display:none}.sm-toc{display:block;background:var(--wash);padding:9px 15px;margin-bottom:30px}.sm-toc summary{font-weight:700;cursor:pointer}.sm-toc ol{columns:2;padding-left:1.6em;margin:.55em 0}.sm-toc li{break-inside:avoid;padding:.22em 0}.sm-toc a{font-size:.91rem}.chapter{margin-bottom:29px;padding-bottom:28px}.chapter>p{font-size:1rem;line-height:1.78}.sources{padding:10px 13px}.mastlinks{margin-top:16px}.footer{flex-wrap:wrap}.chapter h2{margin-bottom:13px}}
+@media(max-width:370px){.mast,.layout,.footer{width:calc(100% - 28px)}.sm-toc ol{columns:1}.top div{padding-left:14px}}
+@media print{@page{size:A4;margin:16mm 17mm}body{color:#101e21;font-size:10pt}.top,.mastlinks,.contents,.sm-toc,.chapter-actions,.footer,.skip{display:none!important}.mast,.layout{width:100%;display:block;margin:0}.mast{padding:0 0 6mm}.mast h1{font-size:22pt;max-width:none}.layout{padding:7mm 0 0}.course{margin:0 0 2mm}.chapter{padding:0 0 4mm;margin:0 0 6mm}.chapter h2{font-size:14pt;margin:0 0 2mm;break-after:avoid}.chapter>p{font-size:10pt;line-height:1.53;margin:0 0 2.6mm;orphans:2;widows:2;max-width:none}.sources{background:white;color:#25383c;padding:1mm 0 1mm 3mm;margin:2mm 0 0;font-size:8pt;line-height:1.4;break-inside:avoid}.sources h3{font-size:8pt}.sources a{color:#204841}.sources li{padding:0}a{color:inherit}}
+</style></head>
+<body id="top">
+<a class="skip" href="#slide-1">본문으로 이동</a>
+<header class="top"><div><span class="route">성북03</span><span class="stop">북정마을삼거리</span></div></header>
+<div class="mast"><p class="course">아주대학교 자동차공학기초 · MECH3313</p><h1>언덕 정류장 재출발을 위한<br>전기 마을버스 동력계 설계</h1>
+<nav class="mastlinks" aria-label="실험과 영상"><a href="./index.html">시뮬레이션 직접 실행</a><a href="https://www.youtube.com/watch?v=ZNxI2dUQ5y4">Simulink 시연 영상</a></nav></div>
+<main class="layout">
+<nav class="contents" aria-labelledby="toc-title"><h2 id="toc-title">목차</h2><ol><li><a href="#slide-1">연구 개요</a></li><li><a href="#slide-2">정류장과 도로 경사</a></li><li><a href="#slide-3">기준 차체와 경쟁차</a></li><li><a href="#slide-4">성능목표</a></li><li><a href="#slide-5">모터와 배터리</a></li><li><a href="#slide-6">타이어와 축하중</a></li><li><a href="#slide-7">감속비 선정</a></li><li><a href="#slide-8">감속비 비교 실험</a></li><li><a href="#slide-9">차속 보정 실험</a></li><li><a href="#slide-10">도입 판단</a></li></ol></nav>
+<details class="sm-toc"><summary>목차</summary><nav aria-label="목차"><ol><li><a href="#slide-1">연구 개요</a></li><li><a href="#slide-2">정류장과 도로 경사</a></li><li><a href="#slide-3">기준 차체와 경쟁차</a></li><li><a href="#slide-4">성능목표</a></li><li><a href="#slide-5">모터와 배터리</a></li><li><a href="#slide-6">타이어와 축하중</a></li><li><a href="#slide-7">감속비 선정</a></li><li><a href="#slide-8">감속비 비교 실험</a></li><li><a href="#slide-9">차속 보정 실험</a></li><li><a href="#slide-10">도입 판단</a></li></ol></nav></details>
+<article class="chapters" aria-label="동력계 설계보고서">
+<section class="chapter" id="slide-1" aria-labelledby="chapter-1">
+<h2 id="chapter-1"><span class="n" aria-hidden="true">01</span><span>연구 개요</span></h2>
+<p>북정마을삼거리는 성북03 버스가 승객을 내려 준 뒤 북정경로당 쪽 오르막으로 다시 출발하는 정류장이다. 이곳에 투입할 전기 마을버스를 고를 때 모터 최고출력과 밀림방지 기능의 유무만으로는 만차 출발에 걸리는 시간을 알기 어렵다. 본 설계는 실제 운행차와 같은 7.25 m급 차체를 기준으로, 노선의 경사와 승객 하중을 동력계의 요구조건으로 바꿨다.</p>
+<p>설계 판단에는 세 가지 질문을 사용했다. 연속 모터출력이 등판 저항을 감당하는가, 타이어가 하중을 지지하면서 목표 차속을 허용하는가, 감속기가 저속 구동력과 고속 회전수 요구를 함께 만족하는가. 이 조건으로 최대 150 kW 모터, 215/75R17.5 타이어, 후륜구동 고정 감속비 19.2:1을 선정했다. 만차·11.8% 경사를 재현한 모델에서 출발 요청 후 4.37초에 10 km/h에 도달했다. 이는 제안차의 계산값이며 양산차와의 성능 비교에는 같은 하중과 경사에서의 실차 계측이 필요하다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://www.youtube.com/watch?v=ZCcjYNGRfKo&amp;t=42s">표지 사진은 카카오맵 2026년 6월 로드뷰의 북정마을삼거리 북정경로당 방면이다. 노선 승차영상 42초 부근에도 해당 정류장이 나타난다.</a></li>
+<li><a href="https://data.seoul.go.kr/dataList/OA-12913/S/1/datasetView.do">서울특별시, 버스노선별 정류장별 시간대별 승하차 인원 정보, 성북03·정류장 08771.</a></li></ol></div>
+</section><section class="chapter" id="slide-2" aria-labelledby="chapter-2">
+<h2 id="chapter-2"><span class="n" aria-hidden="true">02</span><span>정차 수요와 출발 구간 경사</span></h2>
+<p>서울시 교통카드 자료에서 2026년 10월 성북03의 정류장 번호 08771과 표준 ID 107900144를 대조한 뒤 시간대별 인원을 합산했다. 북정경로당 방면 북정마을삼거리에서는 승차 태그 32건과 하차 태그 2,294건이 기록됐다. 하차 태그 수는 이 방향의 반복적인 승하차 수요를 보여 준다. 한 번의 정차에서 여러 명이 내릴 수 있으므로 월간 정차 횟수와 만차 출발 비율은 별도 자료가 필요하다.</p>
+<p>정류장 위치를 도로 중심선에 투영하고, 서울시 등고선과 표고점에서 보간한 출발점과 40 m 전방의 표고를 비교했다. 수평거리 40 m의 표고차 약 4.73 m에서 평균 경사 11.8%, 경사각 약 6.73°를 얻었다. 승객 12명의 추가 질량 900 kg에 수업의 경사저항식 ΔF = Δm·g·sinθ를 적용하면 버스를 내리막 방향으로 당기는 힘이 1.03 kN 증가한다.</p>
+<p>정류장 기준점을 진행 방향으로 5 m 앞뒤로 옮기면 같은 길이의 평균 경사는 9.8~12.8%로 변한다. 기본 출발 시험에는 11.8%를, 경사 추정오차 시험에는 이 범위의 양 끝값을 사용했다. 성북구가 기록한 급경사 회전부의 차체 하부 마찰은 북정마을 순환 구간의 운영 제약이다. 특정 정차점의 순간 경사를 확정하려면 현장에서 도로 종단면을 측량해야 한다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://data.seoul.go.kr/dataList/OA-12913/S/1/datasetView.do">서울특별시, 버스노선별 정류장별 시간대별 승하차 인원 정보, 2026년 10월 월별 파일.</a></li>
+<li><a href="https://data.seoul.go.kr/dataList/OA-22241/S/1/datasetView.do">서울특별시, 등고선·표고점 OA-22241.</a></li>
+<li><a href="https://www.sb.go.kr/www/downloadBbsFile.do?atchmnflNo=510365">성북구청, 2026년 저상버스 도입 예외 사유, 성북03 북정마을 구간.</a></li></ol></div>
+</section><section class="chapter" id="slide-3" aria-labelledby="chapter-3">
+<h2 id="chapter-3"><span class="n" aria-hidden="true">03</span><span>기준 차체와 경쟁차의 선정</span></h2>
+<p>차체 기준은 성북03 운행 사례가 확인된 그린웨이720, 시장 비교 대상은 현대 카운티 일렉트릭 마을버스 초장축으로 정했다. 그린웨이720의 전장 7,250 mm, 전폭 2,240 mm, 축거 3,935 mm와 후륜구동 방식을 제안차에 적용했다. 공차질량 5,700 kg에 운전자 1명과 승객 12명을 각 75 kg으로 더하면 취급설명서의 차량총중량 6,675 kg과 일치한다. 여기서 승객 12명은 성능시험의 하중을 정의하는 환산 인원이다.</p>
+<p>제안차는 카운티보다 460 mm 짧아 동일한 여유 거리를 남길 때 정차 공간을 그만큼 덜 차지한다. 반면 전폭이 205 mm 넓어 좁은 길에서 마주 오는 차량과 교행할 때에는 카운티가 유리하다. 축거 차이는 150 mm이고, 실제 회전 궤적을 비교하려면 최대 조향각과 앞뒤 오버행이 더 필요하다.</p>
+<p>카운티의 150 kW·395 N·m 모터 및 128 kWh 배터리를 동급 시판 전동계의 기준으로 삼았다. 그린웨이720 설명서의 150 kW는 전력소비장치 표에 수록된 메인모터 소비전력이므로 모터축 출력 비교에서 제외했다. 제안 배터리는 그린웨이의 153.45 kWh보다 25.45 kWh 작다. 하루 운행거리와 충전 간격에 대한 판단은 승객 수, 고도, 냉난방 부하별 전비를 확보한 뒤 내릴 수 있다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://partners.plinemotors.co.kr/materials/download/3#page=8">피라인모터스, 그린웨이720 취급설명서 인쇄 6~7쪽.</a></li>
+<li><a href="https://www.hyundai.com/ccontents/carmng/CP00000305/county-ev-2026-spec.pdf">현대자동차, 2026 카운티 일렉트릭 제원표.</a></li>
+<li><a href="https://www.hyundai.com/ccontents/carmng/CP00000305/county-ev-2026-price.pdf#page=2">현대자동차, 카운티 일렉트릭 마을버스 가격표 2쪽.</a></li>
+<li><a href="https://m.blog.naver.com/owen0418/223356524802">성북03 그린웨이720 3031호 운행 사진, owen0418, 2024.02.16.</a></li></ol></div>
+</section><section class="chapter" id="slide-4" aria-labelledby="chapter-4">
+<h2 id="chapter-4"><span class="n" aria-hidden="true">04</span><span>성능목표의 정의와 근거</span></h2>
+<p>정류장 출발은 만차·11.8% 경사에서 출발 요청 후 6초 이내에 10 km/h에 도달하고, 그 사이 최대 뒤밀림이 10 cm 이하여야 통과하도록 정했다. 10 km/h는 2.778 m/s이므로 정지 상태에서 6초 만에 이르려면 제동 해제 시간을 포함해 평균 0.46 m/s² 이상의 가속이 필요하다. 도달시간은 출발 요구에 대한 응답을 나타내고, 뒤밀림 거리는 제동력에서 모터 구동력으로 넘어가는 동안의 거동을 나타낸다. 6초와 10 cm는 이 설계에서 두 응답을 판별하기 위해 정한 목표값이다.</p>
+<p>같은 노선에서 용광교회를 지난 뒤 등고선 80 m와 85 m 사이의 도로 수평거리는 약 25 m로, 약 20%의 급경사가 나타난다. 이 구간을 근거로 만차에서 시속 20 km를 유지하는 정속 등판 조건을 따로 설정했다. 이때는 순간 최대출력 대신 반복 운전에 적합한 연속출력을 사용했다. 평지 목표 80 km/h는 노선 밖 일반도로 이동까지 고려한 자체 기준이며, 감속비를 높일 때 발생하는 모터 회전수 제약을 함께 검토하는 역할을 한다.</p>
+<p>Zeng 등은 상용차의 하중과 경사를 바꾸어 10 km/h 차속 추종과 뒤밀림을 평가했다. Peng 등은 8.2%, 13%, 20% 경사에서 상용차의 제동 해제와 출발 응답을 시험했다. 두 연구에서 비교 방법을 가져오고, 정류장 경사와 합격기준은 성북03의 운행 조건에 맞춰 정했다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://doi.org/10.3390/act13060201">Zeng et al. (2024), Ramp Start and Speed Control of Self-Driving Commercial Vehicles under Ramp and Vehicle Load Uncertainty, Actuators 13(6), 201.</a></li>
+<li><a href="https://doi.org/10.5545/sv-jme.2018.5422">Peng et al. (2019), Research on the Hill Start Assist of Commercial Vehicles Based on Electronic Parking Brake System, Journal of Mechanical Engineering 65(1), 50–60.</a></li>
+<li><a href="https://data.seoul.go.kr/dataList/OA-22241/S/1/datasetView.do">서울특별시, 노선 경사 추정에 사용한 등고선·표고점 OA-22241.</a></li></ol></div>
+</section><section class="chapter" id="slide-5" aria-labelledby="chapter-5">
+<h2 id="chapter-5"><span class="n" aria-hidden="true">05</span><span>모터와 전원 정격 산정</span></h2>
+<p>동력 전달 경로는 리튬이온 배터리, 인버터, 영구자석 동기모터 1기, 고정 감속기와 차동장치, 뒤 차축 순서다. 수업의 종방향 힘 평형을 적용하면 정속에서 모터가 극복해야 하는 바퀴 저항은 F = mg(sinθ + Crr·cosθ) + ½ρCdA·v²이다. 구름저항계수 0.012, 공기밀도 1.225 kg/m³, 항력계수와 전면적의 곱 3.4 m², 감속기 효율 0.95를 가정했다.</p>
+<p>만차가 20% 경사를 20 km/h로 오를 때 요구 저항은 13.68 kN이고, 모터축에서 필요한 출력 Fv/0.95는 80.0 kW다. 연속 100 kW는 이 운전점에 25%의 출력 여유를 둔다. 감속비 19.2:1, 큰 유효반경 0.3825 m에서는 모터토크 286.8 N·m가 필요하다. 연속토크가 10% 저하되는 조건까지 만족하려면 정상 정격이 318.7 N·m 이상이어야 하므로 330 N·m를 선정했다. 평지 80 km/h에서는 작은 반경 0.3675 m 기준으로 11,087 rpm, 36.6 N·m, 42.4 kW가 필요하다.</p>
+<p>최대 150 kW·395 N·m는 카운티의 공개 정격을 근거로 택했다. 연속 정격, 10초 피크 사용 시간과 허용 11,500 rpm은 제안 모터의 요구치다. 128 kWh·공칭 356 V 배터리에서 부하 단자전압 330 V, 모터·인버터 효율 0.91, 보조부하 2.5 kW를 가정하면 최대출력에는 507 A, 연속출력에는 341 A가 필요하다. 모델의 피크 560 A와 연속 360 A 한도 안이다. 이 검산은 해당 운전점에서 전력을 공급할 수 있는지 평가한다. 배터리 열관리, 저온 전압강하 및 1회 충전 운행거리는 운행주기 시험이 더 필요하다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://eclass2.ajou.ac.kr/ultra/courses/_119683_1/file/_2498521_1?courseId=_119683_1">MECH3313 B015-1, 4장 종방향 차량동역학 (교내 e-Class).</a></li>
+<li><a href="https://eclass2.ajou.ac.kr/ultra/courses/_119683_1/file/_2519152_1?courseId=_119683_1">MECH3313 B015-1, 5장 자동차용 동력원, 45쪽 (교내 e-Class).</a></li>
+<li><a href="https://www.hyundai.com/ccontents/carmng/CP00000305/county-ev-2026-price.pdf#page=2">현대자동차, 카운티 일렉트릭 마을버스 모터 정격 및 배터리 제원.</a></li>
+<li><a href="https://www.hyundai.com/content/dam/hyundai/kr/ko/data/ev/hyundai-battery-cell-info-2603.pdf">현대자동차, 전기차 배터리 셀 정보, 카운티 일렉트릭 공칭전압과 용량.</a></li></ol></div>
+</section><section class="chapter" id="slide-6" aria-labelledby="chapter-6">
+<h2 id="chapter-6"><span class="n" aria-hidden="true">06</span><span>축하중과 구름반경에 따른 타이어 선정</span></h2>
+<p>타이어는 앞 조향축에 단륜 2본, 뒤 구동축에 복륜 4본을 배치한다. 같은 17.5인치 림 계열에서 205/75R17.5와 현행 그린웨이720의 215/75R17.5를 비교했다. 제조사 기술표의 7.5 bar 조건에서 205 규격 후보의 타이어 조합은 앞 3.20 t와 뒤 6.00 t, 215 규격 후보는 앞 3.60 t와 뒤 6.80 t를 지지한다. 이 값은 각 축에 장착된 타이어들의 허용하중 합이다. 비교에 사용한 Goodyear 205 제품과 카운티 순정품은 호칭 규격이 같다.</p>
+<p>만차 질량 6,675 kg을 평지에서 앞뒤 42%와 58%로 배분하면 앞축에 2,803.5 kg, 뒤축에 3,871.5 kg이 걸린다. 무게중심 높이 0.85 m와 축거 3.935 m를 가정하고 20% 오르막에서 0.9 m/s²로 가속할 때의 하중이동을 반영하면, 뒤축 수직력이 약 4,211 kg의 중량에 해당한다. 두 후보 모두 이 하중을 지지한다. 앞축 여유가 396.5 kg인 205 후보와 비교해 215 후보는 796.5 kg을 남기므로 앞축에 400 kg의 여유를 추가로 확보한다.</p>
+<p>선정한 앞 타이어는 KMAX S GEN-2, 뒤 타이어는 KMAX D GEN-2이며 공통 규격은 215/75R17.5 128/126M이다. 215는 단면폭(mm), 75는 편평비(%), R은 래디얼 구조, 17.5는 림 지름(in)이다. 하중지수 128/126은 단륜·복륜 사용 시 한 본당 1,800/1,700 kg, 속도기호 M은 130 km/h에 해당한다. 제조사 구름둘레 2.348 m를 2π로 나눈 유효반경은 0.3737 m이다. 모델에는 0.375 m를 사용하고 반경 ±2%가 감속비에 주는 영향까지 계산했다. 제동·선회 중 좌우 하중 편차와 실제 휠·허브 정격은 시제차의 계측 및 장착 검토에 포함할 항목이다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://www.goodyear.eu/content/dam/goodyear/truck/pdfs/GOODYEAR_TECHNICAL_CATALOGUE_2026.pdf#page=27">Goodyear, Truck Technical Catalogue 2026, 인쇄 52쪽 KMAX S/D 하중·구름둘레 및 82쪽 하중지수·속도기호.</a></li>
+<li><a href="https://partners.plinemotors.co.kr/materials/download/3#page=8">피라인모터스, 그린웨이720 취급설명서 인쇄 6쪽, 타이어와 구동방식.</a></li>
+<li><a href="https://eclass2.ajou.ac.kr/ultra/courses/_119683_1/file/_2487723_1?courseId=_119683_1">MECH3313 B015-1, 3장 제원의 이해, 4장 종방향 차량동역학의 축하중 이동 (교내 e-Class).</a></li><li><a href="./data/axle-load.csv">평지와 언덕 가속 시의 축하중 계산표 (CSV)</a></li></ol></div>
+</section><section class="chapter" id="slide-7" aria-labelledby="chapter-7">
+<h2 id="chapter-7"><span class="n" aria-hidden="true">07</span><span>감속비의 가능 범위와 최종 선택</span></h2>
+<p>총감속비 i를 높이면 같은 모터토크에서 바퀴 구동력이 커지고, 같은 차속에서 모터 회전수도 높아진다. 수업 과제 4의 절차에 따라 20% 정속 등판과 평지 80 km/h 조건을 한 감속비에 적용했다. 등판에서는 연속토크 330 N·m가 10% 낮아진 297 N·m와 2% 큰 반경 0.3825 m를 사용했다. 바퀴 구동력 ηiT/r가 요구 저항 13,676.8 N 이상이 되려면 i ≥ 18.54115이다. 평지에서는 2% 작은 반경 0.3675 m에서 60vi/(2πr)로 계산한 모터 회전수가 11,500 rpm 이하여야 하므로 i ≤ 19.91573이다.</p>
+<p>가능 범위 안에서 등판 여유는 가용 구동력/요구 구동력 − 1, 회전수 여유는 허용 회전수/요구 회전수 − 1로 정의했다. 두 목표를 동등하게 보고 둘 중 작은 여유가 가장 큰 후보를 채택했다. 연속적인 교점은 √(18.54115 × 19.91573) = 19.21615다. 0.1 단위 후보에서 19.2:1은 등판 구동력 14.163 kN과 80 km/h 모터 회전수 11,087 rpm을 얻어 각각 3.55%, 3.73%의 여유를 남긴다. 19.0:1도 기본 출발시간은 4.37초이지만 등판 구동력 여유가 2.47%로 줄어든다. 20.0:1은 작은 타이어 반경에서 모터 회전수 상한을 넘는다.</p>
+<p>개념 배치는 모터측 감속 4.0과 차축 종감속 4.8을 직렬로 연결한 총감속비 19.2이다. 주행 중에는 하나의 고정비를 쓴다. 모터 정격과 타이어를 바꾸면 가능 범위와 교점도 다시 계산해야 한다. 개별 기어의 치형·강도와 차체 내 배치 공간은 상세설계 대상이다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li><a href="https://eclass2.ajou.ac.kr/ultra/courses/_119683_1/file/_2498521_1?courseId=_119683_1">MECH3313 B015-1, 4장 종방향 차량동역학 및 과제 4의 구동력·최고속도 계산 (교내 e-Class).</a></li>
+<li><a href="https://doi.org/10.1299/mej.13-00085">Kawashima (2015), Mechanical Engineering Journal 2(1), 13-00085, §4.1 식 (1).</a></li>
+<li>제안차 정속 운전점의 감속비별 요구 구동력·가용 구동력·요구 회전수 계산. <a href="./data/gear-margin.csv">후보별 감속비·성능 여유 CSV</a></li></ol></div>
+</section><section class="chapter" id="slide-8" aria-labelledby="chapter-8">
+<h2 id="chapter-8"><span class="n" aria-hidden="true">08</span><span>실험 1. 같은 모터에서 감속비가 출발 응답에 미치는 영향</span></h2>
+<p>Simulink 종방향 모델에서 차량과 제어기가 모두 질량 6,675 kg, 경사 11.8%를 사용하도록 설정했다. 노면 마찰계수는 0.70, 유효반경은 0.375 m, 회전 등가질량은 실질량의 1.05배로 두었다. 제동력은 모터 구동력이 오르막 저항을 지지할 수 있는 시점부터 해제된다. 초기속도 0, 같은 모터 토크 요청 방식과 제동 로직을 유지한 채 총감속비만 12:1과 19.2:1로 바꿨다.</p>
+<p>각 실행의 10초 동안 0.005초 간격으로 2,001개의 표본을 저장했다. 출발 요청 시각을 0초로 두고 속도가 처음 10 km/h를 지나는 두 표본 사이를 선형 보간했다. 도달시간은 12:1에서 6.5006초, 19.2:1에서 4.3710초다. 요청 후 정확히 6.00초에 두 차속은 9.09 km/h와 15.28 km/h였다. 이 조건에서는 12:1이 6초 기준에 미달했고, 19.2:1은 1.63초를 남기고 목표에 도달했다.</p>
+<p>12:1은 일반적인 비교를 위해 설정한 설계 후보다. 그린웨이720의 실제 감속비와 동일한 경사의 출발시간은 공개 자료에서 확인되지 않았다. 따라서 2.13초의 단축은 동일한 제안차 모델에서 기계적 감속비를 바꾼 효과로 해석한다. 시연 영상의 차량 위치와 차속 곡선은 같은 모형 시각의 Simulink 출력이다.</p>
+<nav class="chapter-actions" aria-label="실험 1 자료"><a href="./index.html">웹에서 실험</a><a href="https://www.youtube.com/watch?v=ZNxI2dUQ5y4">감속비 변경 Simulink 시연 영상</a></nav>
+<div class="sources"><h3>근거 자료</h3><ol><li>MATLAB R2024b·Simulink, 총감속비 12:1과 19.2:1의 차속·수평위치 원본 시계열. <a href="./models/sb03_e_minibus.slx">Simulink 원본 모델</a> · <a href="./data/ratio-12.csv">12:1 시계열</a> · <a href="./data/ratio-19-2.csv">19.2:1 시계열</a></li>
+<li><a href="https://eclass2.ajou.ac.kr/ultra/courses/_119683_1/file/_2498521_1?courseId=_119683_1">MECH3313 B015-1, 4장 종방향 차량동역학, 구동력·구동축 접지 한계 (교내 e-Class).</a></li></ol></div>
+</section><section class="chapter" id="slide-9" aria-labelledby="chapter-9">
+<h2 id="chapter-9"><span class="n" aria-hidden="true">09</span><span>실험 2. 하중과 경사를 작게 추정할 때의 차속 보정</span></h2>
+<p>실제 모델은 만차 6,675 kg·경사 12.8%인데, 제어기는 운전자만 탔을 때의 5,775 kg·경사 9.8%로 출발 토크를 계산한다고 가정했다. 질량과 경사의 차이는 정류장 위치의 민감도와 승객 하중 범위에서 구성한 시험 조건이다. 실제 차량의 센서 오차 발생 확률을 뜻하지 않는다. 두 실행의 모터, 감속비 19.2:1, 타이어와 마찰계수 0.70은 모두 동일하다.</p>
+<p>기본 제어는 추정한 주행저항과 가속도 명령으로 토크를 정한다. 보정 제어는 목표 차속과 모델 차속의 차에 1.2 s⁻¹을 곱하고, 가속도 보정량을 ±0.45 m/s²로 제한해 토크 명령에 반영한다. 출발 요청 후 6.00초에서 기본 제어의 차속과 수평 전진거리는 5.83 km/h·3.54 m, 보정 제어는 12.06 km/h·7.38 m였다. 그림의 위치는 같은 시각에 원본 로그에 기록된 수평변위다.</p>
+<p>10 km/h 도달시간은 9.17초에서 5.24초로 3.93초 줄었다. 최대 뒤밀림도 1.23 cm에서 0.76 cm로 줄었다. 두 경우 모두 뒤밀림 기준을 통과하고, 6초 기준은 보정 제어가 통과했다. 처음에 요구 토크를 적게 계산해도 차속은 주행 응답에서 직접 관측할 수 있으므로, 같은 동력계를 유지하면서 부족한 토크를 보충할 수 있다.</p>
+<nav class="chapter-actions" aria-label="실험 2 자료"><a href="./index.html">웹에서 실험</a><a href="https://www.youtube.com/watch?v=ZNxI2dUQ5y4&amp;t=23s">차속 보정 Simulink 시연 영상</a></nav>
+<div class="sources"><h3>근거 자료</h3><ol><li>MATLAB R2024b·Simulink, 하중·경사 추정오차 시험의 기본 제어와 차속 보정 원본 시계열. <a href="./models/sb03_estimate_bench.slx">Simulink 원본 모델</a> · <a href="./data/feedback-off.csv">기본 제어 시계열</a> · <a href="./data/feedback-on.csv">차속 보정 시계열</a></li>
+<li><a href="https://doi.org/10.3390/act13060201">Zeng et al. (2024), 하중과 경사 불확실성에서 상용차의 출발 및 차속 제어, Actuators 13(6), 201.</a></li></ol></div>
+</section><section class="chapter" id="slide-10" aria-labelledby="chapter-10">
+<h2 id="chapter-10"><span class="n" aria-hidden="true">10</span><span>최종 선정과 도입 판단</span></h2>
+<p>최종 제안은 그린웨이720급 7.25 m 후륜구동 차체에 128 kWh 배터리, 최대 150 kW·연속 100 kW 모터, 고정 감속비 19.2:1과 215/75R17.5 타이어를 적용하는 것이다. 각 제원은 같은 운전점을 기준으로 연결된다. 타이어 반경과 하중이 감속비의 가능 범위를 정하고, 이 감속비에서 요구하는 축출력과 회전수가 모터·인버터·배터리 정격 안에 들어간다. 11.8%·6,675 kg의 기준 출발에서 10 km/h까지 4.37초, 최대 뒤밀림은 반올림해 0.00 cm였다.</p>
+<p>결과가 기준 조건에만 맞춰졌는지 확인하기 위해 승객 3·7·11명과 경사 10.3·11.3·12.3%를 조합했다. 제어기 추정치는 5,775 kg·9.8%로 고정하고 노면 마찰계수 0.55와 모터 응답 시정수 0.09초를 적용했다. 9개 조합에서 기본·보정 제어를 각각 실행한 총 18회의 결과, 6초와 10 cm 기준을 함께 만족한 조합은 기본 제어 4개, 보정 제어 9개였다. 보정 제어의 도달시간 범위는 4.45~4.97초였다. 별도 만차·12.8% 조건에서 마찰계수를 0.25로 낮추면 보정해도 10초 후 3.71 km/h에 그쳤다. 타이어의 접지 한계에 도달하면 토크 요청을 높이는 것만으로는 출발 목표를 달성할 수 없다.</p>
+<p>시판 경쟁차와 제안차의 다음 비교는 11.8%를 재현한 시험로에서 같은 하중과 초기 제동 상태로 수행할 수 있다. 출발 요청 시각, 차속, 최대 뒤밀림을 함께 계측하고, 겨울철 보조부하와 일일 운행·충전 조건을 추가 확인한 뒤 차량 도입을 판단하는 방법을 제안한다. 본 과제에서는 AI를 공개자료 대조, 모델·코드 작성, 반복 계산과 시각화에 활용했다. 수업식으로 다시 계산한 모터축 출력·회전수, 제조사 타이어 하중표, 시계열에서 읽은 10 km/h 도달시각을 각각 대조해 선정안을 검토했다.</p>
+
+<div class="sources"><h3>근거 자료</h3><ol><li>자체 시험 결과, 승객 수와 경사의 9개 조합 및 만차 저마찰 조건. <a href="./data/validation_grid.csv">9개 조합 시험표</a> · <a href="./data/estimate_error_summary.csv">추정오차·저마찰 시험표</a></li>
+<li><a href="https://www.hyundai.com/ccontents/carmng/CP00000305/county-ev-2026-spec.pdf">현대자동차, 카운티 일렉트릭 경쟁차 제원.</a></li>
+<li><a href="https://partners.plinemotors.co.kr/materials/download/3#page=8">피라인모터스, 그린웨이720 차체·타이어·배터리 제원.</a></li></ol></div>
+</section>
+</article></main>
+<footer class="footer"><a href="./index.html">재출발 시뮬레이션 열기</a><a href="#top">맨 위로</a></footer>
+<script>document.querySelectorAll('.sm-toc a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.sm-toc').open=false}));</script>
+</body></html>
